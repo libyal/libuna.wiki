@@ -27,6 +27,30 @@ This will create the source directory:
 libuna-<version>
 ```
 
+## Git
+**Note that the git repository holds the development version of source code.**
+
+If you are not developing it is recommended that you download a source package instead.
+
+To retrieve the source from the git repository make sure to install: git, aclocal, autoconf, automake, autopoint, gettextize, libtoolize and pkg-config.
+
+To download and prepare the source for building run:
+```
+git clone https://github.com/libyal/libuna.git
+cd libuna/
+./synclibs.sh
+./autogen.sh
+```
+
+The source from the git repository will not work without synchronizing the library dependencies "./synclibs.sh" and having the autotools generate the necessary files "./autogen.sh".
+
+### Mac OS X
+On Mac OS X the XCode command line tools no longer provide the autotools you can obtain them e.g. via [MacPorts](https://www.macports.org/).
+Install the following packages:
+```
+sudo port install autoconf automake gettext libtool pkgconfig
+```
+
 # Using GNU Compiler Collection (GCC)
 
 Before you build the libuna source code using the GNU Compiler Collection (GCC) you'll need to have compilation and build tools installed.
@@ -261,6 +285,9 @@ Version 2010 is able to convert these files into its newer versions.
 The Microsoft Visual Studio express version is sufficient.
 Note that if you want to build 64-bit version with the express version you'll need at least 2010.
 Also see the section: Microsoft Visual Studio 2010 express and 64-bit compilation.
+
+Note that if you want to build libuna from source checked out of git with Visual Studio make sure the autotools are able to make a distribution package of libuna before trying to build it.
+You can create distribution package by running: "make dist".
 
 
 ## Verbose and debug output
