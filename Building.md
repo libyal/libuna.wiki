@@ -12,7 +12,7 @@ Or directly packaged with different package managers:
 
 # Getting the source
 ## Source package
-To retrieve the source package go to the [downloads](https://googledrive.com/host/0B3fBvzttpiiSaXBjN1ZJVzVsbjQ/) page and download the file named:
+To retrieve the source package go to the [downloads](https://github.com/libyal/libuna/releases) page and download the file named:
 ```
 libuna-alpha-<version>.tar.gz
 ```
@@ -32,7 +32,15 @@ libuna-<version>
 
 **If you are not developing it is recommended that you download a source package instead.**
 
-To retrieve the source from the git repository make sure to install: git, aclocal, autoconf, automake, autopoint, gettextize, libtoolize and pkg-config.
+To retrieve the source from the git repository make sure to install:
+* git
+* aclocal
+* autoconf
+* automake
+* autopoint or gettextize
+* libtoolize
+* pkg-config
+
 
 To download and prepare the source for building run:
 ```
