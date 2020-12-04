@@ -13,7 +13,7 @@ Or directly packaged with different package managers:
 
 * [Using Debian package tools (DEB)](Building#using-debian-package-tools-deb)
 * [Using RedHat package tools (RPM)](Building#using-redhat-package-tools-rpm)
-* [Using Mac OS X pkgbuild](Building#using-mac-os-x-pkgbuild)
+* [Using macOS pkgbuild](Building#using-macos-pkgbuild)
 
 # Getting the source
 ## Source distribution package
@@ -47,7 +47,6 @@ To retrieve the source from the git repository make sure to install:
 * libtoolize
 * pkg-config
 
-
 To download and prepare the source for building run:
 ```
 git clone https://github.com/libyal/libuna.git
@@ -61,14 +60,14 @@ The source from the git repository will not work without synchronizing the libra
 ### Debian/Ubuntu
 On Debian based Linux distributions such as Ubuntu install the following packages:
 ```
-sudo apt install autoconf automake autopoint libtool pkg-config
+sudo apt install git autoconf automake autopoint libtool pkg-config
 ```
 
-### Mac OS X
-On Mac OS X the XCode command line tools no longer provide the autotools you can obtain them e.g. via [MacPorts](https://www.macports.org/).
+### macOS
+On macOS the XCode command line tools no longer provide the autotools you can obtain them e.g. via [MacPorts](https://www.macports.org/).
 Install the following packages:
 ```
-sudo port install autoconf automake gettext libtool pkgconfig
+sudo port install git autoconf automake gettext libtool pkgconfig
 ```
 
 ### Microsoft Visual Studio
@@ -80,14 +79,12 @@ cd libuna\
 .\autogen.ps1
 ```
 
-Check "appveyor.yml" to make sure there are additional PowerShell scripts you need to run.
-
 # Using GNU Compiler Collection (GCC)
 
 Before you build the libuna source code using the GNU Compiler Collection (GCC) you'll need to have compilation and build tools installed.
 
 * On a Linux system make sure you have build-essential (Debian-based) or the Development Tools (RedHat-based) packages installed.
-* On a Mac OS X system make sure you have XCode (with command line tools) or MacPorts (or equivalent) installed.
+* On a macOS system make sure you have XCode (with command line tools) or MacPorts (or equivalent) installed.
 
 To build the libuna source code change into the source directory and run the following commands:
 ```
@@ -110,20 +107,28 @@ On Linux make sure libuna.so is in the library cache. Normally it suffices to ru
 sudo ldconfig
 ```
 
-## Verbose and debug output
-To troubleshoot issues or for low-level format analysis libuna supports verbose and debug output.
-
-To enable verbose and debug output support add --enable-verbose-output and --enable-debug-output to configure, e.g.
-```
-./configure --enable-verbose-output --enable-debug-output
-```
-
-This will generate vast amounts of debug information on stderr when the tools are run with -v.
-
 ## Static library
 To make a static library add --enable-shared=no to configure, .e.g:
 ```
 ./configure --enable-shared=no
+```
+
+## Static executables
+Some distributions provide separate packages for static versions of libraries. Make sure you have a static versions of:
+
+* glibc
+
+
+To make static executables add --enable-static-executables=yes to configure, .e.g:
+```
+./configure --enable-static-executables=yes
+```
+
+Check if the executables can be run.
+
+Disable multi-thread support with `--enable-multi-threading-support=no` if you get an error similar to:
+```
+libcthreads_read_write_lock_grab_for_write: unable to lock read/write lock for write with error: Deadlock condition detected.
 ```
 
 ## Cygwin
@@ -133,16 +138,21 @@ If you want to use Cygwin to build libuna make sure to have the following packag
 * automake
 * binutils
 * gcc-core
-* gettext
+* gcc-g++
+* gettext-devel
 * libiconv
 * libtool
 * make
 * pkg-config
 
-
 After following the GNU Compiler Collection (GCC) build instructions you should end up with the following DLL:
 ```
 libuna/.libs/cyguna-0.dll
+```
+And the following executables:
+```
+unatools/.libs/unabase.exe
+unatools/.libs/unaexport.exe
 ```
 
 
@@ -153,40 +163,7 @@ To be able to use the DLL on other systems than the build system you'll also nee
 
 * cygwin1.dll
 
-## Mac OS X
-### Universal binary
-With XCode you can build a Mac OS X universal binary to run on multiple architectures. The supported architectures and exact command differs per version of Mac OS X.
-
-#### Mac OS X 10.4
-E.g. on Mac OS X 10.4 to build an PPC and Intel 32-bit multi binary, run the following commands:
-```
-CFLAGS="-isysroot /Developer/SDKs/MacOSX10.4u.sdk -arch ppc -arch i386" \
-LDFLAGS="-Wl,-syslibroot,/Developer/SDKs/MacOSX10.4u.sdk -arch ppc -arch i386" \
-./configure --disable-dependency-tracking
-make
-make install
-```
-
-#### Mac OS X 10.6
-E.g. on Mac OS X 10.6 to build an Intel 32-bit and 64-bit multi binary, run the following commands:
-```
-CFLAGS="-isysroot /Developer/SDKs/MacOSX10.6.sdk -arch x86_64 -arch i386" \
-LDFLAGS="-Wl,-syslibroot,/Developer/SDKs/MacOSX10.6.sdk -arch x86_64 -arch i386" \
-./configure --disable-dependency-tracking
-make
-make install
-```
-
-#### Mac OS X 10.7
-E.g. on Mac OS X 10.7 to build an Intel 32-bit and 64-bit multi binary, run the following commands:
-```
-CFLAGS="-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.7.sdk -arch x86_64 -arch i386" \
-LDFLAGS="-Wl,-syslibroot,/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.7.sdk -arch x86_64 -arch i386" \
-./configure --disable-dependency-tracking
-make
-make install
-```
-
+## macOS
 ### libtoolize
 If you find that libtoolize is missing use glibtoolize instead.
 
@@ -243,6 +220,12 @@ CFLAGS=-DWINVER=0x0501 ./configure --host=i386-mingw32 --enable-winapi=yes
 You should end up with the following DLL:
 ```
 libuna/.libs/libuna-1.dll
+```
+
+And the following executables:
+```
+unatools/.libs/unabase.exe
+unatools/.libs/unaexport.exe
 ```
 
 
@@ -325,20 +308,6 @@ Note that if you want to build libuna from source checked out of git with Visual
 You can create distribution package by running: "make dist".
 
 
-## Verbose and debug output
-To troubleshoot issues or for low-level format analysis libuna supports verbose and debug output.
-
-To enable verbose and debug output support edit:
-```
-common\config_winapi.h
-```
-
-Add the following definitions:
-```
-#define HAVE_VERBOSE_OUTPUT     1
-#define HAVE_DEBUG_OUTPUT       1
-```
-
 ## Building
 Open the file:
 ```
@@ -382,14 +351,15 @@ To be able to use the DLL on other systems than the build system you'll also nee
 To build a 64-bit version of libuna with Microsoft Visual Studio
 express you'll need at least the 2010 version.
 
-### Microsoft Visual Studio 2010
+### Microsoft Visual Studio express 2010 and later
 First make sure to enabling 64-bit compilation support on Microsoft Visual
-Studio 2010 express. Since this can be a tedious process, some relevant links:
+Studio. For Visual Studio 2010 express this can be a tedious process, some
+relevant links:
 
 * http://msdn.microsoft.com/en-us/library/vstudio/9yb4317s(v=vs.100).aspx
 * http://support.microsoft.com/kb/2519277
 
-If you have set it up correctly the following should work:
+If you have set up Visual Studio correctly the following should work:
 
 Go to:
 ```
@@ -407,24 +377,27 @@ Additionally for every project change:
 Configuration Properties -> General -> Platform Toolset
 ```
 
-Into "Windows7.1SDK"
+Into "Windows7.1SDK" or equivalent.
+
+### msvscpp-convert script
 
 If you've Python installed on your Visual Studio build machine you can try
-running [msvscpp-convert](https://github.com/libyal/libyal/wiki/msvscpp-convert)
+running [msvscpp-convert](https://github.com/libyal/vstools/wiki/msvscpp-convert-script)
 to convert the Visual Studio 2008 solution files to 2010 format and add the x64
-settings for you.
+settings for you with the option `--extend-with-x64`.
 
 ```
-msvscpp-convert.py --to 2010 msvscpp\libcstring.sln
+msvscpp-convert.py --extend-with-x64 --output-format 2010 msvscpp\libuna.sln
 ```
 
 This will create a subdirectory named vs2010 which contains the Visual Studio
 2010 solution files.
+
 # Using Debian package tools (DEB)
 
 To build libuna using the Debian package tools make sure you have the following packages installed:
 ```
-sudo apt-get install build-essential debhelper fakeroot autotools-dev 
+sudo apt install build-essential debhelper fakeroot autotools-dev 
 ```
 
 If you downloaded the source using git make sure to run ./configure at least once to generate the dpkg packaging files.
@@ -439,6 +412,7 @@ This will create the following files in the parent directory:
 ```
 libuna_<version>-1_<arch>.deb
 libuna-dev_<version>-1_<arch>.deb
+libuna-tools_<version>-1_<arch>.deb
 ```
 
 To install, e.g. the library:
@@ -446,10 +420,21 @@ To install, e.g. the library:
 sudo dpkg -i libuna_<version>-1_<arch>.deb
 ```
 
+## Troubleshooting
+
+```
+dpkg-source: error: can't build with source format '3.0 (quilt)': no upstream tarball' found at ../libuna-<version>.orig.tar.{bz2,gz,lzma,xz}
+```
+
+This means dpkg-buildpackage cannot find the source distribution package. Make sure it is provided as:
+```
+../libuna-<version>.orig.tar.gz
+```
+
 # Using RedHat package tools (RPM)
 To build libuna using the RedHat package tools make sure you have the following packages installed:
 ```
-yum install rpm-build 
+dnf install rpm-build 
 ```
 
 To build:
@@ -462,6 +447,7 @@ This will create the following files in the rpmbuild directory:
 ```
 ~/rpmbuild/RPMS/<arch>/libuna-<version>-1.<arch>.rpm
 ~/rpmbuild/RPMS/<arch>/libuna-devel-<version>-1.<arch>.rpm
+~/rpmbuild/RPMS/<arch>/libuna-tools-<version>-1.<arch>.rpm
 ~/rpmbuild/SRPMS/libuna-<version>-1.src.rpm
 ```
 
@@ -470,16 +456,18 @@ To install, e.g. the library:
 sudo rpm -ivh libuna-<version>-1.<arch>.rpm
 ```
 
-# Using Mac OS X pkgbuild
-pkgbuild can be used to create a Mac OS X package.
+# Using macOS pkgbuild
+pkgbuild can be used to create a macOS package.
 
 The following instructions show how to build libuna.pkg and libuna.dmg from the command line.
 
 First build libuna:
 ```
-./configure --prefix=/usr
+./configure --prefix=/usr/local
 make
 ```
+
+For System Integrity Protection "/usr/local" is used instead of "/usr".
 
 Next install the build files using DESTDIR
 ```
@@ -505,7 +493,7 @@ $PWD/tmp/
 If you are planning to distribute libuna.pkg make sure it contains a copy of LGPL license:
 ```
 mkdir -p $PWD/tmp/usr/share/doc/libuna
-cp AUTHORS COPYING NEWS README $PWD/tmp/usr/share/doc/libuna
+cp AUTHORS COPYING COPYING.LESSER NEWS README $PWD/tmp/usr/share/doc/libuna
 ```
 
 To create the package (directory):
