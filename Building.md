@@ -17,19 +17,53 @@ Or directly packaged with different package managers:
 
 # Getting the source
 ## Source distribution package
+
 To retrieve the source distribution package go to the [downloads](https://github.com/libyal/libuna/releases) page and download the file named:
+
 ```
 libuna-alpha-<version>.tar.gz
 ```
 
 To extract the source distribution package run:
+
 ```
 tar xfv libuna-alpha-<version>.tar.gz
 ```
 
 This will create the source directory:
+
 ```
 libuna-<version>
+```
+
+### Verification
+
+The source distribution package can be verified with the corresponding .asc file:
+
+```
+gpg --verify libuna-alpha-<version>.tar.gz.asc libuna-alpha-<version>.tar.gz
+```
+
+Where the corresponding public key can be found on [keyserver.ubuntu.com](http://keyserver.ubuntu.com:11371/pks/lookup?fingerprint=on&op=index&search=0x0ED9020DA90D3F6E70BD3945D9625E5D7AD0177E)
+
+A successful verification will look similar to:
+
+```
+gpg: Signature made Sun 01 Jan 2017 09:28:04 AM CET using RSA key ID 7AD0177E
+gpg: lookup_hashtable failed: eof
+gpg: Good signature from "Joachim Metz <joachim.metz@gmail.com>"
+gpg: lookup_hashtable failed: eof
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: 0ED9 020D A90D 3F6E 70BD  3945 D962 5E5D 7AD0 177E
+```
+
+An unsuccessful verification will look similar to:
+
+```
+gpg: Signature made Sun 01 Jan 2017 09:28:04 AM CET using RSA key ID 7AD0177E
+gpg: lookup_hashtable failed: eof
+gpg: BAD signature from "Joachim Metz <joachim.metz@gmail.com>"
 ```
 
 ## Git
@@ -347,15 +381,15 @@ Configuration Properties -> General -> Platform Toolset
 
 Into "Windows7.1SDK" or equivalent.
 
-### msvscpp-convert script
+### msvscpp_convert script
 
 If you've Python installed on your Visual Studio build machine you can try
-running [msvscpp-convert](https://github.com/libyal/vstools/wiki/msvscpp-convert-script)
+running [msvscpp_convert](https://github.com/libyal/vstools/wiki/msvscpp-convert-script)
 to convert the Visual Studio 2008 solution files to 2010 format and add the x64
 settings for you with the option `--extend-with-x64`.
 
 ```
-msvscpp-convert.py --extend-with-x64 --output-format 2010 msvscpp\libuna.sln
+msvscpp_convert.py --extend-with-x64 --output-format 2010 msvscpp\libuna.sln
 ```
 
 This will create a subdirectory named vs2010 which contains the Visual Studio
@@ -364,19 +398,22 @@ This will create a subdirectory named vs2010 which contains the Visual Studio
 # Using Debian package tools (DEB)
 
 To build libuna using the Debian package tools make sure you have the following packages installed:
+
 ```
-sudo apt install build-essential debhelper fakeroot autotools-dev 
+sudo apt install autotools-dev build-essential debhelper dh-autoreconf dh-python fakeroot pkg-config
 ```
 
 If you downloaded the source using git make sure to run ./configure at least once to generate the dpkg packaging files.
 
 To build the Debian packages change into the source directory and run:
+
 ```
 cp -rf dpkg debian
 dpkg-buildpackage -rfakeroot
 ```
 
 This will create the following files in the parent directory:
+
 ```
 libuna_<version>-1_<arch>.deb
 libuna-dev_<version>-1_<arch>.deb
@@ -395,6 +432,7 @@ dpkg-source: error: can't build with source format '3.0 (quilt)': no upstream ta
 ```
 
 This means dpkg-buildpackage cannot find the source distribution package. Make sure it is provided as:
+
 ```
 ../libuna-<version>.orig.tar.gz
 ```
